@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 module.exports.userVerfication = async (req, res, next) => {
   //first get the token
   const token = req.cookies.token;
+ 
   if (!token) {
     //here i have to redirect to login page
     return res.json({ message: "user not verified", status: false });
@@ -20,7 +21,6 @@ module.exports.userVerfication = async (req, res, next) => {
           username: userFind.username,
           email: userFind.email,
         };
-
         next();
       } else {
         return res.json({ status: false });

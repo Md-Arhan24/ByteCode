@@ -3,10 +3,11 @@ require('dotenv').config();
 const app = express();
 const mongoose = require('mongoose');
 const PORT = process.env.PORT || 8080;
-const cookie_parser = require('cookie-parser');
+const cookieParser = require('cookie-parser');
 const AuthRoute = require('./routes/userRoute');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const QuestionRoute = require('./routes/questionBankRoute');
 
 
 //three default lines, to prase the data to json, cookie parser , can encode the url data
@@ -14,9 +15,9 @@ const rateLimit = require('express-rate-limit');
 // app.use(cookie_parser());
 // app.use(express.urlencoded({extended:true}));
 app.use(helmet());//for more sercurity to http request
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: '60kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
-app.use(cookie_parser());
+app.use(cookieParser());
 
 //code
 // app.use('/',userVerfication,AuthRoute); - a userVerification wont be here as a middleware, becuase it execute on every req, and wont allow user to login or signup
@@ -24,6 +25,7 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 app.use('/user', AuthRoute);
 app.use('/user/login', authLimiter);
 app.use('/user/signup', authLimiter);
+app.use('/problems',QuestionRoute);
 
 app.get('/',(req,res) => {
     res.send('server started');

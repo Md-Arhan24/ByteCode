@@ -1,34 +1,3 @@
-// const {Schema, Mongoose, default: mongoose} = require('mongoose');
-// const bcrypt = require('bcrypt');
-
-// const user = new Schema({
-//     username:{
-//         type:String,
-//         require:[true,"user name required"],
-//         unique:true,
-//     },
-//     email:{
-//         type:String,
-//         require:[true,"email required"],
-//         unique:true,
-//     },
-//     password:{
-//         type:String,
-//         require:[true,"password required"]
-//     },
-//     streak:{
-//         curr_streak:{type:Number,default:0},
-//         longest_streak:{type:Number,default:0},
-//         lastActivityDate:{type:Date,default:null}
-//     }
-// });
-
-// user.pre("save",async function(){
-//     this.password = await bcrypt.hash(this.password,12);
-// });
-
-// module.exports = mongoose.model("User",user);
-
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const { Schema } = mongoose;
@@ -70,6 +39,8 @@ userSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, 12);
 });
 
+//not understand why i used this - it used to compare the passowrd, as we dont want to access the password through requested body(it means as we want to check for the password of user and save one, in login controller we access this function and we compare it.)
+//we use it in login controller.
 userSchema.methods.comparePassword = function (candidate) {
   return bcrypt.compare(candidate, this.password);
 };

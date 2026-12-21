@@ -95,11 +95,12 @@
 const User = require('../models/user');
 const {createSecretToken} = require('../utils/createSecretToken');
 
-// const isProd = process.env.NODE_ENV === 'production';
+const isProd = process.env.NODE_ENV === 'production';
 const cookieOptions = {
   httpOnly: true,
-  secure: true,
-  sameSite: 'none' // use 'lax' in prod too if frontend is same-site
+  secure: isProd,
+  sameSite: 'lax', // use 'lax' in prod too if frontend is same-site
+  path : '/'
 };
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -144,6 +145,7 @@ module.exports.login = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Email and password are required' });
     }
 
+    //first we find email , and email is found the search for the password.
     const currUser = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
     const isMatch = currUser && (await currUser.comparePassword(password));
 
