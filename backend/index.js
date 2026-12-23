@@ -8,6 +8,7 @@ const AuthRoute = require('./routes/userRoute');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const QuestionRoute = require('./routes/questionBankRoute');
+const cors = require('cors');
 
 
 //three default lines, to prase the data to json, cookie parser , can encode the url data
@@ -18,6 +19,10 @@ app.use(helmet());//for more sercurity to http request
 app.use(express.json({ limit: '60kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieParser());
+app.use(cors({
+    origin:'http://localhost:5173',
+    credentials:true,
+}));
 
 //code
 // app.use('/',userVerfication,AuthRoute); - a userVerification wont be here as a middleware, becuase it execute on every req, and wont allow user to login or signup

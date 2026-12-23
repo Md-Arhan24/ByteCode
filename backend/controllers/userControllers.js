@@ -95,6 +95,20 @@
 const User = require('../models/user');
 const {createSecretToken} = require('../utils/createSecretToken');
 
+const crypto = require('crypto');
+const { OAuth2Client } = require('google-auth-library');
+ 
+const client = new OAuth2Client();
+ 
+
+ 
+// Google names are not unique, so build a username from the email
+const makeUsername = (email) => {
+  const base = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20) || 'user';
+  return `${base}_${crypto.randomBytes(3).toString('hex')}`;
+};
+
+
 const isProd = process.env.NODE_ENV === 'production';
 const cookieOptions = {
   httpOnly: true,
@@ -168,4 +182,64 @@ module.exports.login = async (req, res, next) => {
 module.exports.logout = (req, res) => {
   res.clearCookie('token', cookieOptions);
   return res.status(200).json({ success: true, message: 'Logged out successfully' });
+};
+
+module.exports.googleLogin = async (req, res, next) => {
+  const { credential } = req.body || {};
+  const audience = process.env.GOOGLE_CLIENT_ID;
+
+  if (!audience) return next(new Error('GOOGLE_CLIENT_ID is not set'));
+  if (typeof credential !== 'string' || !credential) {
+    return res.status(400).json({ success: false, message: 'Google credential is required' });
+  }
+
+  // 1. verify the ID token
+  let payload;
+  try {
+    const ticket = await client.verifyIdToken({ idToken: credential, audience });
+    payload = ticket.getPayload();
+  } catch (e) {
+    console.error('Google token verification failed:', e.message);
+    return res.status(401).json({ success: false, message: 'Invalid Google token' });
+  }
+
+  const { sub: googleId, email, email_verified: emailVerified, picture } = payload;
+  if (!email || !emailVerified) {
+    return res.status(401).json({ success: false, message: 'Google email is not verified' });
+  }
+
+  try {
+    // 2. find by Google ID (it never changes, an email can)
+    let user = await User.findOne({ googleId });
+
+    if (!user) {
+      // 3. do not auto-link to an existing password account
+      if (await User.exists({ email: email.toLowerCase() })) {
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email already exists. Log in with your password.',
+        });
+      }
+      user = await User.create({
+        username: makeUsername(email),
+        email,
+        googleId,
+        avatar: picture,
+      });
+    }
+
+    // 4. same JWT and cookie as normal login
+    const token = createSecretToken(user.id, user.username);
+    res.cookie('token', token, { ...cookieOptions, maxAge: THREE_DAYS_MS });
+    return res.status(200).json({
+      success: true,
+      message: 'Logged in with Google',
+      user: { id: user.id, username: user.username, email: user.email, avatar: user.avatar },
+    });
+  } catch (e) {
+    if (e.code === 11000) {
+      return res.status(409).json({ success: false, message: 'Account already exists, please try again' });
+    }
+    next(e);
+  }
 };

@@ -21,10 +21,15 @@ const userSchema = new Schema(
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      // NEW: not required for Google users
+      required: [function () { return !this.googleId; }, 'Password is required'],
       minlength: 8,
       select: false, // never returned unless explicitly requested
     },
+    // NEW: sparse lets many users have no googleId
+    googleId: { type: String, unique: true, sparse: true },
+    // NEW
+    avatar: { type: String },
     streak: {
       curr_streak: { type: Number, default: 0 },
       longest_streak: { type: Number, default: 0 },
@@ -39,9 +44,9 @@ userSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, 12);
 });
 
-//not understand why i used this - it used to compare the passowrd, as we dont want to access the password through requested body(it means as we want to check for the password of user and save one, in login controller we access this function and we compare it.)
-//we use it in login controller.
-userSchema.methods.comparePassword = function (candidate) {
+// used in the login controller to compare the typed password with the saved hash
+userSchema.methods.comparePassword = async function (candidate) {
+  if (!this.password) return false; // NEW: Google-only accounts have no password
   return bcrypt.compare(candidate, this.password);
 };
 
