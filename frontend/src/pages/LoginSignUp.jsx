@@ -123,7 +123,6 @@ export const LoginSignUp = () => {
       console.log("Logged in user:", res.data);
       navigate("/dashboard");
     } catch (err) {
-      console.log(err);
       setError(err.response?.data?.message || "Google sign-in failed.");
     }
   };
@@ -138,14 +137,12 @@ export const LoginSignUp = () => {
     setError("");
     try {
       // NOTE: the log in tab also posts here. Point it at your login route.
-      const response = await axios.post(
-        "http://localhost:8080/user/signup",
-        formData,
-        {
-          withCredentials: true,
-        },
-      );
-      console.log("Signup success:", response.data);
+      const url = login
+        ? "http://localhost:8080/user/login"
+        : "http://localhost:8080/user/signup";
+      const response = await axios.post(url, formData, {
+        withCredentials: true,
+      });
       navigate("/dashboard");
     } catch (err) {
       setError(
@@ -246,7 +243,7 @@ export const LoginSignUp = () => {
                   value={formData.username}
                   onChange={handleChange}
                   placeholder="Your username"
-                  required
+                  required={!login ? true : undefined}
                   className={inputClass}
                 />
               </Field>
