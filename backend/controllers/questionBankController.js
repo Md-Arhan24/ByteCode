@@ -70,30 +70,6 @@ const destroyImages = async (publicIds) => {
   });
 };
 
-//add images of that particular user
-const cleanImages = (images, userId) => {
-  if (!Array.isArray(images)) throw new Error("images must be an array");
-  const prefix = `codeByte/${userId}/`;
-  const seen = new Set();
-  return images.map((img) => {
-    if (
-      !img ||
-      typeof img.url !== "string" ||
-      typeof img.publicId !== "string"
-    ) {
-      throw new Error("Invalid image data");
-    }
-    if (!img.publicId.startsWith(prefix) || seen.has(img.publicId)) {
-      throw new Error("Invalid image");
-    }
-    seen.add(img.publicId);
-    return { url: img.url, publicId: img.publicId };
-  });
-};
-
-// Only these fields can be set by the client (prevents mass-assignment,
-// e.g. a user sending { user: "someone else's id" })
-
 
 const pick = (obj, keys) =>
   keys.reduce((acc, k) => {
@@ -129,14 +105,7 @@ const handleError = (res, err) => {
     .json({ message: "Something went wrong on the server" });
 };
 
-// ---------- GET /questions ----------
-// Query params (all optional):
-//   id=<questionId>        -> returns ONE full problem (with code + notes)
-//   tag=binary-search      -> filter by algorithm tag
-//   difficulty=easy
-//   search=knight          -> search by problem name
-//   days=3                 -> only problems solved in the last N days
-//   page=1&limit=20        -> pagination
+
 const getQuestions = async (req, res) => {
   try {
     const { id, tag, difficulty, search, days } = req.query;
@@ -179,7 +148,7 @@ const getQuestions = async (req, res) => {
     const [questions, total] = await Promise.all([
       QuestionBank.find(filter)
         .select("-code -notes") // keep lists light; full data comes from ?id=
-        .sort({ date: -1 })
+        .sort({ date: req.query.sort === "oldest" ? 1 : -1 })
         .skip((page - 1) * limit)
         .limit(limit)
         .lean(),
@@ -195,19 +164,7 @@ const getQuestions = async (req, res) => {
   }
 };
 
-// ---------- POST /questions/add ----------
-// const addQuestion = async (req, res) => {
-//   try {
-//     const data = pick(req.body, ADD_FIELDS);
 
-//     // `user` always comes from the cookie, never from the request body
-//     const question = await QuestionBank.create({ ...data, user: req.user.id });
-
-//     res.status(201).json({ message: 'Problem added', question });
-//   } catch (err) {
-//     handleError(res, err);
-//   }
-// };
 const addQuestion = async (req, res) => {
   let uploaded = [];
   try {
@@ -233,34 +190,7 @@ const addQuestion = async (req, res) => {
   }
 };
 
-// ---------- POST /questions/update ----------
-// body: { id: "<questionId>", ...fieldsToChange }
-// const updateQuestion = async (req, res) => {
-//   try {
-//     const { id } = req.body;
-//     if (!id || !mongoose.isValidObjectId(id)) {
-//       return res.status(400).json({ message: 'Valid question id is required' });
-//     }
 
-//     const updates = pick(req.body, UPDATE_FIELDS);
-//     if (Object.keys(updates).length === 0) {
-//       return res.status(400).json({ message: 'Nothing to update' });
-//     }
-
-//     // Ownership check is part of the query: other users' problems are never found
-//     const question = await QuestionBank.findOne({ _id: id, user: req.user.id });
-//     if (!question) return res.status(404).json({ message: 'Question not found' });
-
-//     // Using doc.save() (not findOneAndUpdate) so validators and the
-//     // URL-normalizing pre('validate') hook from the schema run correctly
-//     question.set(updates);
-//     await question.save();
-
-//     res.json({ message: 'Problem updated', question });
-//   } catch (err) {
-//     handleError(res, err);
-//   }
-// };
 const updateQuestion = async (req, res) => {
   let uploaded = [];
   try {
@@ -308,28 +238,7 @@ const updateQuestion = async (req, res) => {
   }
 };
 
-// ---------- POST /questions/delete ----------
-// body: { id: "<questionId>" }
-// const deleteQuestion = async (req, res) => {
-//   try {
-//     const { id } = req.body;
-//     if (!id || !mongoose.isValidObjectId(id)) {
-//       return res.status(400).json({ message: 'Valid question id is required' });
-//     }
 
-//     const question = await QuestionBank.findOneAndDelete({ _id: id, user: req.user.id });
-//     if (!question) return res.status(404).json({ message: 'Question not found' });
-
-//     // Optional: delete the Cloudinary images too, so storage doesn't pile up
-//     // for (const img of question.images) {
-//     //   await cloudinary.uploader.destroy(img.publicId).catch(() => {});
-//     // }
-
-//     res.json({ message: 'Problem deleted' });
-//   } catch (err) {
-//     handleError(res, err);
-//   }
-// };
 const deleteQuestion = async (req, res) => {
   try {
     const { id } = req.body;

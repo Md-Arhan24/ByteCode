@@ -35,6 +35,12 @@ const userSchema = new Schema(
       longest_streak: { type: Number, default: 0 },
       lastActivityDate: { type: Date, default: null },
     },
+    customeQuote:{
+      type:String,
+      trim:true,
+      maxlenght:200,
+      default:"Small steps every day lead to big result"
+    },
   },
   { timestamps: true }
 );

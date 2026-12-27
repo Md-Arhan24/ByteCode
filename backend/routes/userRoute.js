@@ -2,7 +2,7 @@
 
 const route = require('express').Router();
 const {userVerfication} = require('../middlewares/AuthMiddleware');
-const {signup,login,logout} = require('../controllers/userControllers');
+const {signup,login,logout,updateQuote,getUserInfo} = require('../controllers/userControllers');
 const { googleLogin } = require('../controllers/userControllers');
 
 
@@ -11,6 +11,8 @@ route.post('/signup',signup);
 route.post('/login',login);
 route.post('/logout',logout);
 route.post('/google', googleLogin);
+route.post('/updateQuote',updateQuote);
+route.post('/getInfo',getUserInfo);
 route.get('/', userVerfication);
 
 module.exports = route;

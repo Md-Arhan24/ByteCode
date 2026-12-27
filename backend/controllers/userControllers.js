@@ -99,6 +99,8 @@ const crypto = require('crypto');
 const { OAuth2Client } = require('google-auth-library');
  
 const client = new OAuth2Client();
+const jwt = require('jsonwebtoken');
+require('dotenv').config();
  
 
  
@@ -184,6 +186,42 @@ module.exports.logout = (req, res) => {
   return res.status(200).json({ success: true, message: 'Logged out successfully' });
 };
 
+module.exports.updateQuote = async (req, res) => {
+  const token = req.cookies.token;
+  if (!token) {
+    return res.status(401).json({ message: 'Please log in' });
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.TOKEN_KEY);
+  } catch (err) {
+    return res.status(401).json({ message: 'Invalid or expired token' });
+  }
+
+  const { quote } = req.body || {};
+  if (typeof quote !== 'string' || quote.trim().length > 200) {
+    return res.status(400).json({ message: 'Quote must be text up to 200 characters' });
+  }
+
+  try {
+   const user = await User.findByIdAndUpdate(
+  decoded.id,
+  { customeQuote: quote.trim() },
+  { returnDocument: 'after', runValidators: true }
+);
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    return res.status(200).json({ quote: user.customeQuote });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: 'Something went wrong' });
+  }
+};
+
 module.exports.googleLogin = async (req, res, next) => {
   const { credential } = req.body || {};
   const audience = process.env.GOOGLE_CLIENT_ID;
@@ -243,3 +281,22 @@ module.exports.googleLogin = async (req, res, next) => {
     next(e);
   }
 };
+
+module.exports.getUserInfo = async (req,res) => {
+  const token = req.cookies.token;
+  if(!token){
+     return res.status(401).json({ message: 'no login' });
+  }
+  let decode;
+  try{
+    decode = jwt.verify(token,process.env.TOKEN_KEY);
+  }catch(e){
+    return res.status(401).json({ message: 'Invalid or expired token' });
+  }
+  try{
+    const user = await User.findOne({_id:decode.id});
+    return res.status(201).json({name:user.username,quote:user.customeQuote});
+  }catch(e){
+    return res.status(501).json({message:"cant find the user"});
+  }
+}
