@@ -232,7 +232,7 @@ export default function AddQuestion({ onClose, onSaved }) {
       //   const res = await fetch(API_URL, { method: "POST", body, credentials: "include" });
       const res = await api.post(API_URL, body);
       const data = res.data;
-      if (!res.ok)
+      if (!res.status)
         throw new Error(
           data.message || "Could not save the problem. Try again.",
         );
@@ -577,7 +577,7 @@ export default function AddQuestion({ onClose, onSaved }) {
           <button
             type="submit"
             disabled={loading}
-            className="flex h-[42px] min-w-[140px] items-center justify-center gap-2 rounded-lg bg-[#19d39a] px-4 text-sm font-bold text-[#04150f] hover:bg-[#2be0aa] disabled:opacity-60"
+            className=" cursor-pointer flex h-[42px] min-w-[140px] items-center justify-center gap-2 rounded-lg bg-[#19d39a] px-4 text-sm font-bold text-[#04150f] hover:bg-[#2be0aa] disabled:opacity-60"
           >
             <FiSave size={17} />
             {loading ? "Saving..." : "Save problem"}

@@ -182,7 +182,7 @@ const addQuestion = async (req, res) => {
     doc.images = uploaded;
     await doc.save();
 
-    res.status(201).json({ message: 'Problem added', question: doc });
+    res.status(201).json({ message: 'Problem added', question: doc,status:true});
   } catch (err) {
     // Rollback: the problem wasn't saved, so remove the images just uploaded
     if (uploaded.length) await destroyImages(uploaded.map((i) => i.publicId));

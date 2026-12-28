@@ -9,6 +9,8 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const QuestionRoute = require('./routes/questionBankRoute');
 const cors = require('cors');
+const ContestRoute = require('./routes/contestRoute');
+const {userVerfication} = require('./middlewares/AuthMiddleware');
 
 
 //three default lines, to prase the data to json, cookie parser , can encode the url data
@@ -31,6 +33,7 @@ app.use('/user', AuthRoute);
 app.use('/user/login', authLimiter);
 app.use('/user/signup', authLimiter);
 app.use('/problems',QuestionRoute);
+app.use('/contest',userVerfication,ContestRoute);
 
 app.get('/',(req,res) => {
     res.send('server started');

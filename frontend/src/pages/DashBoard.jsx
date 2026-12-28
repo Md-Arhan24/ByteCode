@@ -26,7 +26,7 @@ const DEFAULT_QUOTE = "Small steps every day lead to big results.";
 const NAV = [
   ["Dashboard", IoMdHome],
   ["Notes", LuFileText],
-  ["Create Contest", LuTrophy],
+  ["Contest", LuTrophy],
   ["Contest History", LuHistory],
 ];
 const BADGE = {
@@ -256,6 +256,16 @@ export const DashBoard = ({ onNavigate, onLogout }) => {
     }
   };
 
+  const logout = async () => {
+    try{
+      const data = await api.post('/user/logout');
+      navigate('/');
+    }catch(e){
+      console.log(e);
+
+    }
+  }
+
   return (
     <div className="flex min-h-screen bg-[#06080c] text-gray-200 font-['Noto_Sans','Segoe_UI',sans-serif]">
       <aside className="sticky top-0 flex h-screen w-[238px] shrink-0 flex-col overflow-hidden border-r border-[#1a1f27] bg-[#090c11]">
@@ -289,7 +299,7 @@ export const DashBoard = ({ onNavigate, onLogout }) => {
           {NAV.map(([label, Icon]) => (
             <button
               key={label}
-              onClick={() => navigate(`/${label.toLowerCase()}`)}
+              onClick={() => navigate(`/${label.toLowerCase().replace(/\s+/g, '')}`)}
               className={`flex cursor-pointer w-full items-center gap-5 rounded-lg border px-5 ${
                 label === "Dashboard"
                   ? "mb-2 h-[61px] border-emerald-800/70 bg-emerald-950/60 font-semibold text-[#12e6ac]"
@@ -312,8 +322,8 @@ export const DashBoard = ({ onNavigate, onLogout }) => {
             <LuChevronDown className="text-xl" />
           </div>
           <button
-            onClick={onLogout}
-            className="mt-6 flex items-center gap-5 px-3 text-sm hover:text-white"
+            onClick={() => logout()}
+            className="mt-6 flex items-center gap-5 px-3 text-sm hover:text-white cursor-pointer"
           >
             <LuLogOut className="text-2xl" />
             Logout

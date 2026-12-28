@@ -6,7 +6,11 @@ import {DashBoard} from './pages/DashBoard'
 import AllQuestions from "./pages/AllQuestions";
 import EditQuestion from "./pages/EditQuestion"; // adjust the path
 import DetailNotes from './pages/DetailNotes'
-
+import CreateContest from './pages/CreateContest'
+import QuestionSelection from './pages/QuestionSelection'
+import ContestStart from './pages/ContestStart'
+import ContestStatus from './pages/ContestStatus'
+import ContestHistory from './pages/ContestHistory'
 
 
 import {BrowserRouter,Route,Routes} from 'react-router-dom';
@@ -23,6 +27,11 @@ function App() {
           <Route path='/notes' element={<AllQuestions/>}/>
           <Route path="/notes/:id" element={<DetailNotes/>} />
           <Route path="/notes/:id/edit" element={<EditQuestion />} />
+          <Route path="/contest" element={<CreateContest />} />
+          <Route path="/contest/select" element={<QuestionSelection />} />
+          <Route path="/contest/:id" element={<ContestStart />} />
+          <Route path="/contest/:id/result" element={<ContestStatus />} />
+          <Route path="/contesthistory" element={<ContestHistory />} />
         </Routes>
     </BrowserRouter>
   )

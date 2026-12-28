@@ -140,7 +140,7 @@ const DetailNotes = () => {
     <div className="detailnotes min-h-screen w-full min-w-0 bg-[#09090d] px-4 py-6 text-white md:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex items-center gap-3 text-base text-gray-400">
-          <Link to="/" aria-label="Home"><FiHome size={20} /></Link>
+          <Link to="/dashboard" aria-label="Home"><FiHome size={20} /></Link>
           <FiChevronRight size={14} />
           <Link to="/notes">Notes</Link>
           <FiChevronRight size={14} />
