@@ -116,7 +116,7 @@ export const LoginSignUp = () => {
     try {
       // credentialResponse.credential is the JWT ID token from Google
       const res = await axios.post(
-        "http://localhost:8080/user/google",
+        "https://bytecode-g9v5.onrender.com/user/google",
         { credential: credentialResponse.credential },
         { withCredentials: true },
       );
@@ -138,8 +138,8 @@ export const LoginSignUp = () => {
     try {
       // NOTE: the log in tab also posts here. Point it at your login route.
       const url = login
-        ? "http://localhost:8080/user/login"
-        : "http://localhost:8080/user/signup";
+        ? "https://bytecode-g9v5.onrender.com/user/login"
+        : "https://bytecode-g9v5.onrender.com/user/signup";
       const response = await axios.post(url, formData, {
         withCredentials: true,
       });
