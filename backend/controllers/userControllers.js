@@ -115,8 +115,9 @@ const isProd = process.env.NODE_ENV === 'production';
 const cookieOptions = {
   httpOnly: true,
   secure: isProd,
-  sameSite: 'lax', // use 'lax' in prod too if frontend is same-site
-  path : '/'
+  sameSite: 'none',
+  path : '/',
+  maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
