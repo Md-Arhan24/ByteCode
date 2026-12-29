@@ -161,7 +161,7 @@ export const LoginSignUp = () => {
   };
 
   const tabClass = (active) =>
-    `flex h-14 flex-1 items-center justify-center gap-3 rounded-xl text-base font-semibold transition ${
+    ` cursor-pointer flex h-14 flex-1 items-center justify-center gap-3 rounded-xl text-base font-semibold transition ${
       active ? "bg-[#2bd9a0] text-black" : "text-gray-300 hover:text-white"
     }`;
 

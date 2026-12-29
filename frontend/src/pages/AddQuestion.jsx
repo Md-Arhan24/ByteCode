@@ -14,6 +14,7 @@ import {
   FiSave,
 } from "react-icons/fi";
 import api from "../api";
+import { useNavigate } from "react-router-dom";
 
 // Change these to match your backend
 const API_URL = "/problems/questions/add";
@@ -127,6 +128,7 @@ export default function AddQuestion({ onClose, onSaved }) {
   const notesRef = useRef(null);
   const imagesRef = useRef(images);
   imagesRef.current = images;
+  const navigate = useNavigate();
 
   // Free preview URLs when the modal closes
   useEffect(
@@ -238,6 +240,7 @@ export default function AddQuestion({ onClose, onSaved }) {
         );
       onSaved?.(data.question);
       onClose?.();
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message);
     } finally {
