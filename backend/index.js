@@ -22,7 +22,7 @@ app.use(express.json({ limit: '60kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieParser());
 app.use(cors({
-    origin:'https://byte-code-eta.vercel.app',
+    origin:'https://byte-code-snowy.vercel.app',
     credentials:true,
 }));
 
