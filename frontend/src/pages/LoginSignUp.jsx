@@ -12,6 +12,7 @@ import {
   FiTrendingUp,
 } from "react-icons/fi";
 import { LuTrophy } from "react-icons/lu";
+import api from '../api';
 
 const inputClass =
   "w-full h-12 px-5 rounded-xl border border-white/10 bg-[#0a0c10] text-white placeholder:text-gray-500 outline-none transition focus:border-[#2bd9a0] focus:ring-1 focus:ring-[#2bd9a0]";
@@ -112,21 +113,35 @@ export const LoginSignUp = () => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleGoogleSuccess = async (credentialResponse) => {
-    try {
-      // credentialResponse.credential is the JWT ID token from Google
-      const res = await axios.post(
-        "https://bytecode-umze.onrender.com/user/google",
-        { credential: credentialResponse.credential },
-        { withCredentials: true },
-      );
-      console.log("Logged in user:", res.data);
-      navigate("/dashboard");
-    } catch (err) {
-      setError(err.response?.data?.message || "Google sign-in failed.");
-    }
-  };
+  // const handleGoogleSuccess = async (credentialResponse) => {
+  //   try {
+  //     // credentialResponse.credential is the JWT ID token from Google
+  //     const res = await api.post(
+  //       "/user/google",
+  //       { credential: credentialResponse.credential },
+  //       { withCredentials: true },
+  //     );
+  //     console.log("Logged in user:", res.data);
+  //     navigate("/dashboard");
+  //   } catch (err) {
+  //     setError(err.response?.data?.message || "Google sign-in failed.");
+  //   }
+  // };
 
+  const handleGoogleSuccess = async ({ credential }) => {
+  setError("");
+  try {
+    await api.post(
+      "/user/google",
+      { credential, mode: login ? "login" : "signup" },
+      { withCredentials: true },
+    );
+    navigate("/dashboard");
+  } catch (err) {
+    if (err.response?.status === 404) switchMode(false); // open the Sign up tab
+    setError(err.response?.data?.message || "Google sign-in failed.");
+  }
+};
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -138,9 +153,9 @@ export const LoginSignUp = () => {
     try {
       // NOTE: the log in tab also posts here. Point it at your login route.
       const url = login
-        ? "https://bytecode-umze.onrender.com/user/login"
-        : "https://bytecode-umze.onrender.com/user/signup";
-      const response = await axios.post(url, formData, {
+        ? "/user/login"
+        : "/user/signup";
+      const response = await api.post(url, formData, {
         withCredentials: true,
       });
       navigate("/dashboard");

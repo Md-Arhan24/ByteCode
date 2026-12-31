@@ -22,7 +22,7 @@ app.use(express.json({ limit: '60kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieParser());
 app.use(cors({
-    origin:'https://byte-code-snowy.vercel.app',
+    origin:['https://byte-code-snowy.vercel.app','http://localhost:5173'],
     credentials:true,
 }));
 
@@ -32,7 +32,7 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 app.use('/user', AuthRoute);
 app.use('/user/login', authLimiter);
 app.use('/user/signup', authLimiter);
-app.use('/problems',QuestionRoute);
+app.use('/problems',userVerfication,QuestionRoute);
 app.use('/contest',userVerfication,ContestRoute);
 
 app.get('/',(req,res) => {
