@@ -35,6 +35,7 @@ app.use('/user/signup', authLimiter);
 app.use('/problems',userVerfication,QuestionRoute);
 app.use('/contest',userVerfication,ContestRoute);
 
+app.get('/health', (req, res) => res.send('ok'));
 app.get('/',(req,res) => {
     res.send('server started');
 })
@@ -56,6 +57,17 @@ connect().then((msg) => {
     console.log(`error occured ${e}`);
 })
 
-app.listen(PORT,'0.0.0.0',() => {
-    console.log(`server started at port ${PORT}`);
-})
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection:', err);
+  process.exit(1); // exit so it restarts clean
+});
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
+  process.exit(1);
+});
+
+const server = app.listen(PORT, '0.0.0.0');
+
+// Prevents a known cause of random 502s
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 121000;
